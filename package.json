@@ -18,16 +18,63 @@
     "check": "npm run lint && npm run arch-check && npm run content:validate && npm test",
     "test:e2e": "playwright test",
     "db:migrate": "echo \"db:migrate: not implemented yet (T0.4)\"",
-    "build:win": "echo \"packaging: not implemented yet (T6.7)\"",
-    "build:linux": "echo \"packaging: not implemented yet (T6.7)\"",
-    "narrate": "node tools/narrate"
+    "build:win": "electron-builder --win nsis portable --x64",
+    "build:linux": "electron-builder --linux AppImage deb --x64",
+    "narrate": "node tools/narrate",
+    "build:dir": "electron-builder --dir"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "axe-core": "4.14.1",
-    "electron": "45.8.2"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0"
+  },
+  "author": "Hygiene Academy contributors",
+  "build": {
+    "appId": "org.hygieneacademy.app",
+    "productName": "Hygiene Academy",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraMetadata": {
+      "main": "src/main/main.js"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education"
+    },
+    "mac": {
+      "target": "dir"
+    },
+    "extraResources": [
+      {
+        "from": "content",
+        "to": "content"
+      }
+    ]
   }
 }

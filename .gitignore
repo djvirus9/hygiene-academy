@@ -6,3 +6,4 @@ backups/
 .DS_Store
 test-results/
 playwright-report/
+dist/

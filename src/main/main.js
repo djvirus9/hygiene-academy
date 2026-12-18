@@ -38,7 +38,9 @@ if (!app.requestSingleInstanceLock()) {
   process.on('uncaughtException', (e) => logger.error('uncaughtException', e));
   process.on('unhandledRejection', (e) => logger.error('unhandledRejection', e));
 
-  const contentRoots = [path.join(root, 'content'), paths.userContentDir];
+  // Packaged builds keep content outside app.asar so media can be streamed from real files.
+  const builtinContent = app.isPackaged ? path.join(process.resourcesPath, 'content') : path.join(root, 'content');
+  const contentRoots = [builtinContent, paths.userContentDir];
   app.whenReady().then(() => {
     applyPendingRestore({ dbPath: paths.dbPath, dataDir: paths.dataDir, backupDir: paths.backupDir, logger });
     let db;
