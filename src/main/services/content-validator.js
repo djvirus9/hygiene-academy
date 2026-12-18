@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const FAMILIES = ['hand', 'water', 'dental', 'food', 'personal', 'school', 'habits'];
 const CLASSES = ['kindergarten', 'class-1', 'class-2', 'class-3', 'class-4', 'class-5', 'class-6', 'class-7', 'class-8', 'advanced'];
 const ITEM_TYPES = ['video', 'reading', 'quiz', 'game', 'activity', 'habit'];
-const Q_TYPES = ['single', 'multi', 'truefalse', 'image', 'sequence', 'match', 'scenario'];
+const Q_TYPES = ['single', 'multi', 'truefalse', 'image', 'sequence', 'scenario'];
 const STATUSES = ['draft', 'published', 'retired'];
 const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 const MAX_AUDIO_KBPS = 80;
@@ -43,7 +43,9 @@ function validateContent(root) {
   const questionIds = new Map();
 
   if (!fs.existsSync(root)) return problems;
-  const classDirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory());
+  const classDirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'games');
+  const gamesDir = path.join(root, 'games');
+  if (fs.existsSync(gamesDir)) for (const f of fs.readdirSync(gamesDir).filter((x) => x.endsWith('.json'))) validateGame(path.join(gamesDir, f));
 
   for (const cd of classDirs) {
     const classPath = path.join(root, cd.name);
@@ -88,6 +90,21 @@ function validateContent(root) {
     }
     const key = rel.replace(/\\/g, '/');
     if (!manifest || manifest[key] !== textHash(text)) add(file, `${what} narration is stale or not in audio-manifest.json (${rel})`, 'run: npm run narrate');
+  }
+
+  function validateGame(file) {
+    const g = readJson(file);
+    if (!g) return;
+    if (g.schemaVersion !== 1) add(file, 'schemaVersion must be 1', 'set "schemaVersion": 1');
+    if (g.type !== 'order-steps') add(file, `unknown game type "${g.type}"`, 'use "order-steps"');
+    if (g.id !== path.basename(file, '.json')) add(file, 'game id must match the file name', 'rename the file or fix id');
+    needHindi(g.title, file, 'title');
+    needHindi(g.prompt, file, 'prompt');
+    const steps = Array.isArray(g.steps) ? g.steps : [];
+    if (steps.length < 2) add(file, 'needs at least two steps', 'add steps');
+    const orders = steps.map((x) => x.order).sort((a, b) => a - b);
+    if (!orders.every((v, i) => v === i + 1)) add(file, 'step "order" values must be 1..n with no gaps or duplicates', 'fix order values');
+    steps.forEach((x) => needHindi(x.text, file, `step ${x.id}`));
   }
 
   function validateModule(dir, classFolder) {
@@ -138,7 +155,10 @@ function validateContent(root) {
       } else if (it.type === 'quiz') {
         validateQuiz(dir, it.file, mod, manifest);
       } else if (it.type === 'habit' && !it.habitId) add(modFile, `${where}: habitId missing`, 'add habitId');
-      else if (it.type === 'game' && !it.gameId) add(modFile, `${where}: gameId missing`, 'add gameId');
+      else if (it.type === 'game') {
+        if (!it.gameId) add(modFile, `${where}: gameId missing`, 'add gameId');
+        else if (!fs.existsSync(path.join(root, 'games', `${it.gameId}.json`))) add(modFile, `${where}: game "${it.gameId}" not found in content/games`, 'add the game file');
+      }
     });
   }
 

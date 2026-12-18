@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "handwash-sequence",
+  "type": "order-steps",
+  "title": { "hi": "हाथ धोने का खेल", "en": "Hand-washing game" },
+  "prompt": { "hi": "हाथ धोने के कदम सही क्रम में लगाओ।", "en": "Put the hand-washing steps in the right order." },
+  "steps": [
+    { "id": "wet", "order": 1, "text": { "hi": "हाथ गीले करें", "en": "Wet hands" } },
+    { "id": "soap", "order": 2, "text": { "hi": "साबुन लगाएँ", "en": "Apply soap" } },
+    { "id": "scrub", "order": 3, "text": { "hi": "20 सेकंड तक मलें", "en": "Scrub for 20 seconds" } },
+    { "id": "rinse", "order": 4, "text": { "hi": "साफ़ पानी से धोएँ", "en": "Rinse with clean water" } },
+    { "id": "dry", "order": 5, "text": { "hi": "साफ़ कपड़े से सुखाएँ", "en": "Dry with a clean cloth" } }
+  ]
+}

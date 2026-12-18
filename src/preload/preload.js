@@ -7,7 +7,7 @@ const ns = (prefix, names) => Object.freeze(Object.fromEntries(names.map((n) => 
 
 contextBridge.exposeInMainWorld('api', Object.freeze({
   app: ns('app', ['getInfo', 'getSettings', 'setSetting']),
-  content: ns('content', ['listModules', 'getModule']),
+  content: ns('content', ['listModules', 'getModule', 'getGame']),
   students: ns('students', ['listClasses', 'listSections', 'listRollNumbers', 'enter', 'verifyPin', 'setPin', 'selfRegister', 'getProfile', 'updatePreferences', 'leave']),
   learning: ns('learning', ['startAttempt', 'submitAnswer', 'finishAttempt', 'getProgress', 'getBadges', 'getGarden', 'listHabits', 'logHabit', 'markItem', 'saveVideoPosition', 'getVideoPosition']),
 }));

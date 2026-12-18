@@ -4,7 +4,26 @@ const { AppError } = require('../../shared/result');
 const content = require('../services/content');
 const learning = require('../services/learning');
 
+function readGame(ctx, gameId) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const root of ctx.contentRoots.slice().reverse()) {
+    const f = path.join(root, 'games', `${gameId}.json`);
+    if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+  }
+  throw new AppError('NOT_FOUND', 'error.notFound');
+}
+
 const defs = {
+  'content:getGame': {
+    validate: v.object({ gameId: v.slug() }),
+    run: (ctx, { gameId }) => {
+      const g = readGame(ctx, gameId);
+      // Shuffle server-side so the renderer never receives the answer order first.
+      const steps = g.steps.map((s) => ({ id: s.id, text: s.text, order: s.order })).sort(() => Math.random() - 0.5);
+      return { id: g.id, type: g.type, title: g.title, prompt: g.prompt, steps };
+    },
+  },
   'content:listModules': {
     validate: v.object({ classLevelId: v.slug() }),
     run: (ctx, { classLevelId }) => {

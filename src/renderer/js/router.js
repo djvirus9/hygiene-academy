@@ -4,6 +4,8 @@ import { clear, announce } from './dom.js';
 const routes = new Map();
 let currentName = null;
 let renderToken = 0;
+let afterRender = () => {};
+export function onRendered(fn) { afterRender = fn; }
 
 export function define(name, render) { routes.set(name, render); }
 export function current() { return currentName; }
@@ -25,6 +27,7 @@ export async function go(name, params = {}) {
   } catch (e) {
     console.error('render failed', name, e);
   }
+  afterRender(name);
   main.focus({ preventScroll: true });
   announce(document.title);
 }

@@ -1,22 +1,46 @@
 import { setLocale, applyStatic } from './i18n.js';
-import { go, define } from './router.js';
+import { go, define, onRendered } from './router.js';
 import * as state from './state.js';
 import { audio } from './audio.js';
+import { renderTopbar } from './ui.js';
 import { splash } from './views/splash.js';
-import { gateway } from './views/gateway.js';
+import { gateway, classPicker, sectionPicker, rollPicker, pinEntry, newStudent, exitSession } from './views/entry.js';
+import { dashboard, garden, badges } from './views/dashboard.js';
+import { mission, reading, video, habit } from './views/mission.js';
+import { quiz, result } from './views/quiz.js';
+import { game } from './views/game.js';
+import { settings, setPin } from './views/settings.js';
+
+const STUDENT_ROUTES = new Set(['dashboard', 'mission', 'reading', 'video', 'quiz', 'result', 'game', 'habit', 'garden', 'badges', 'settings', 'setPin']);
+let idleTimer = null;
+
+function resetIdle() {
+  clearTimeout(idleTimer);
+  const secs = Number(state.get().settings.inactivity_timeout_sec) || 120;
+  idleTimer = setTimeout(() => {
+    const v = document.querySelector('video');
+    if (v && !v.paused) { resetIdle(); return; }
+    if (state.get().student) go('exit');
+  }, secs * 1000);
+}
 
 async function boot() {
-  let settings = {};
+  let loaded = {};
   if (window.api) {
     const r = await window.api.app.getSettings();
-    if (r.ok) settings = r.data;
+    if (r.ok) loaded = r.data;
   }
-  state.set({ settings });
-  setLocale(settings.default_locale || 'hi');
+  state.set({ settings: loaded });
+  setLocale(loaded.default_locale || 'hi');
   applyStatic();
-  audio.setMuted(settings.narration_default === 'off');
-  define('splash', splash);
-  define('gateway', gateway);
+  audio.setMuted(loaded.narration_default === 'off');
+  const routes = { splash, gateway, classPicker, sectionPicker, rollPicker, pinEntry, newStudent, exit: exitSession, dashboard, garden, badges, mission, reading, video, habit, quiz, result, game, settings, setPin };
+  for (const [name, fn] of Object.entries(routes)) define(name, fn);
+  onRendered((name) => {
+    renderTopbar();
+    if (STUDENT_ROUTES.has(name) && state.get().student) resetIdle(); else clearTimeout(idleTimer);
+  });
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (state.get().student) resetIdle(); }, true);
   await go('splash');
 }
 
