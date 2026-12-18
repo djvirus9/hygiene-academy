@@ -1,6 +1,6 @@
 # ADR-009 Assets
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

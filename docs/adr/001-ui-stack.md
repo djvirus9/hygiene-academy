@@ -1,8 +1,10 @@
 # ADR-001 UI stack
 
-Status: Proposed
+Status: Accepted
 
 ## Context
+
+Electron 45.8.2 (Chromium with ES module JSON imports, Node 24 inside). Pinned exactly; lockfile committed.
 
 ## Decision
 

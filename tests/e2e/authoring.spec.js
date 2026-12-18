@@ -50,7 +50,7 @@ test('teacher writes a lesson and question in Hindi, publishes it, a student pla
   await expect(page.locator('h1')).toHaveText('पानी कैसे रखें?');
   await page.getByRole('radio', { name: 'ढककर' }).click();
   await page.getByRole('button', { name: 'जाँचें' }).click();
-  await expect(page.getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
+  await expect(page.locator('.feedback').getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
   await expect(page.getByText('ढका पानी साफ़ रहता है।')).toBeVisible();
   await page.getByRole('button', { name: 'परिणाम देखें' }).click();
   await expect(page.locator('h2').first()).toHaveText('10 / 10');

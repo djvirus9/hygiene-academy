@@ -50,10 +50,10 @@ test('student completes a Hindi lesson and quiz offline; result survives restart
   await expect(page.locator('h1')).toHaveText(quiz.questions[0].text.hi);
   await page.getByRole('radio', { name: 'हाथ पोंछ लेना' }).click();
   await page.getByRole('button', { name: 'जाँचें' }).click();
-  await expect(page.getByText('अभी सही उत्तर नहीं है')).toBeVisible();
+  await expect(page.locator('.feedback').getByText('अभी सही उत्तर नहीं है')).toBeVisible();
   await page.getByRole('radio', { name: 'साबुन से हाथ धोना' }).click();
   await page.getByRole('button', { name: /जाँचें/ }).click();
-  await expect(page.getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
+  await expect(page.locator('.feedback').getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
   await page.getByRole('button', { name: 'आगे' }).click();
   for (const q of quiz.questions.slice(1)) {
     await expect(page.locator('h1')).toHaveText(q.text.hi);
@@ -63,7 +63,7 @@ test('student completes a Hindi lesson and quiz offline; result survives restart
       await page.getByRole('radio', { name: right, exact: true }).click();
       await page.getByRole('button', { name: 'जाँचें' }).click();
     }
-    await expect(page.getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
+    await expect(page.locator('.feedback').getByText('शाबाश! बिल्कुल सही उत्तर!')).toBeVisible();
     await page.getByRole('button', { name: /^(आगे|परिणाम देखें)$/ }).click();
   }
   await expect(page.locator('h1')).toHaveText('शाबाश! मिशन पूरा हुआ!');

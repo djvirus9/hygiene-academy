@@ -1,6 +1,6 @@
 # ADR-008 Video
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

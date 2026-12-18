@@ -1,6 +1,6 @@
 # ADR-010 Packaging
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

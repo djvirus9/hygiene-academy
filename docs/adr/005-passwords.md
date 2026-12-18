@@ -1,6 +1,6 @@
 # ADR-005 Passwords
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

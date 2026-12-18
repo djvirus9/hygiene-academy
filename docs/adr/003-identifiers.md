@@ -1,6 +1,6 @@
 # ADR-003 Identifiers and time
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

@@ -36,7 +36,10 @@
     "better-sqlite3": "13.2.0",
     "chart.js": "4.6.3"
   },
-  "author": "Hygiene Academy contributors",
+  "author": {
+    "name": "Hygiene Academy contributors",
+    "email": "support@example.org"
+  },
   "build": {
     "appId": "org.hygieneacademy.app",
     "productName": "Hygiene Academy",
@@ -80,5 +83,6 @@
         "to": "content"
       }
     ]
-  }
+  },
+  "homepage": "https://github.com/REPLACE-WITH-YOUR-ACCOUNT/hygiene-academy"
 }

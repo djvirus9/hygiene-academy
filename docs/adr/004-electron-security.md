@@ -1,6 +1,6 @@
 # ADR-004 Electron security
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

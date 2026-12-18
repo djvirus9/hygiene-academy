@@ -1,6 +1,6 @@
 # ADR-011 Testing
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

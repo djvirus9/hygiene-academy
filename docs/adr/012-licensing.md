@@ -1,6 +1,6 @@
 # ADR-012 Licensing
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 
