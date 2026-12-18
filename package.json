@@ -6,20 +6,26 @@
   "license": "MIT",
   "main": "src/main/main.js",
   "type": "commonjs",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "electron .",
     "lint": "node tools/lint.js",
     "arch-check": "node tools/arch-check/index.js",
     "content:validate": "node tools/validate-content/index.js",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/unit/**/*.test.js\" \"tests/integration/**/*.test.js\"",
     "check": "npm run lint && npm run arch-check && npm run content:validate && npm test",
-    "test:e2e": "echo \"e2e: not implemented yet (T2.14)\"",
+    "test:e2e": "playwright test",
     "db:migrate": "echo \"db:migrate: not implemented yet (T0.4)\"",
     "build:win": "echo \"packaging: not implemented yet (T6.7)\"",
     "build:linux": "echo \"packaging: not implemented yet (T6.7)\""
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "electron": "45.8.2"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0"
   }
 }

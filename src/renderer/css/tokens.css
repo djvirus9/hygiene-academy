@@ -1,0 +1,38 @@
+@font-face { font-family: "Noto Sans Devanagari"; src: url("../assets/fonts/NotoSansDevanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Noto Sans Devanagari"; src: url("../assets/fonts/NotoSansDevanagari-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Sans"; src: url("../assets/fonts/NotoSans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Noto Sans"; src: url("../assets/fonts/NotoSans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --font: "Noto Sans Devanagari", "Noto Sans", system-ui, sans-serif;
+  /* Colour-blind-safe palette (blue / orange family) on a neutral base. All pairs meet WCAG AA. */
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --ink: #1f2933;
+  --ink-soft: #4b5865;
+  --line: #d9d6cc;
+  --primary: #0b6e99;
+  --primary-ink: #ffffff;
+  --primary-soft: #e2f1f8;
+  --accent: #b45309;
+  --good: #1b6e3c;
+  --good-soft: #e3f4ea;
+  --warn: #8a4b00;
+  --warn-soft: #fdf0dc;
+  --focus: #1d4ed8;
+  --radius: 12px;
+  --gap: clamp(12px, 2vw, 24px);
+  --target: 48px;
+  --step: 1;            /* text size multiplier set by settings */
+  --fs-body: calc(1.125rem * var(--step));
+  --fs-small: calc(1rem * var(--step));
+  --fs-h1: calc(clamp(1.75rem, 3vw, 2.5rem) * var(--step));
+  --fs-h2: calc(clamp(1.35rem, 2.2vw, 1.75rem) * var(--step));
+  --motion: 160ms;
+}
+html[data-band="A"] { --target: 64px; --fs-body: calc(1.375rem * var(--step)); --radius: 18px; }
+html[data-band="C"], html[data-band="ADV"] { --primary: #265a73; --radius: 8px; }
+html[data-text="large"] { --step: 1.15; }
+html[data-text="xlarge"] { --step: 1.3; }
+html[data-motion="reduced"] { --motion: 0ms; }
+@media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }
