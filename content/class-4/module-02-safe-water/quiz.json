@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "class-4-safe-water-01",
+  "passPercent": 60,
+  "questions": [
+    {
+      "id": "c4-sw-001",
+      "type": "single",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "पीने का पानी कैसे रखना चाहिए?",
+        "en": "How should drinking water be kept?"
+      },
+      "audio": {
+        "hi": "audio/q001.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "ढककर",
+            "en": "Covered"
+          }
+        },
+        {
+          "id": "b",
+          "correct": false,
+          "text": {
+            "hi": "खुला छोड़कर",
+            "en": "Left open"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "ढका हुआ पानी धूल और कीटाणुओं से बचा रहता है।",
+        "en": "Covered water stays safe from dust and germs."
+      },
+      "audioExplanation": {
+        "hi": "audio/q001-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-sw-002",
+      "type": "truefalse",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "तालाब का गंदा पानी सीधे पीना सुरक्षित है।",
+        "en": "It is safe to drink dirty pond water directly."
+      },
+      "audio": {
+        "hi": "audio/q002.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "true",
+          "correct": false,
+          "text": {
+            "hi": "सही",
+            "en": "True"
+          }
+        },
+        {
+          "id": "false",
+          "correct": true,
+          "text": {
+            "hi": "गलत",
+            "en": "False"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "अभी सही उत्तर नहीं है। आइए समझते हैं। गंदे पानी में बीमारी फैलाने वाले कीटाणु हो सकते हैं।",
+        "en": "Not yet. Dirty water may carry germs that cause illness."
+      },
+      "audioExplanation": {
+        "hi": "audio/q002-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-sw-003",
+      "type": "single",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "पानी साफ़ करने का एक अच्छा तरीका कौन-सा है?",
+        "en": "Which is a good way to make water safe?"
+      },
+      "audio": {
+        "hi": "audio/q003.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "पानी को उबालना",
+            "en": "Boil the water"
+          }
+        },
+        {
+          "id": "b",
+          "correct": false,
+          "text": {
+            "hi": "पानी में मिट्टी मिलाना",
+            "en": "Add mud to it"
+          }
+        },
+        {
+          "id": "c",
+          "correct": false,
+          "text": {
+            "hi": "पानी को धूप में छोड़ देना",
+            "en": "Leave it in the sun"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "उबालने से ज़्यादातर कीटाणु मर जाते हैं।",
+        "en": "Boiling kills most germs."
+      },
+      "audioExplanation": {
+        "hi": "audio/q003-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-sw-004",
+      "type": "multi",
+      "difficulty": 2,
+      "points": 20,
+      "text": {
+        "hi": "सुरक्षित पानी के लिए क्या करना चाहिए? (सभी सही चुनें)",
+        "en": "What helps keep water safe? (choose all that apply)"
+      },
+      "audio": {
+        "hi": "audio/q004.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "साफ़ बर्तन में रखना",
+            "en": "Store in a clean container"
+          }
+        },
+        {
+          "id": "b",
+          "correct": true,
+          "text": {
+            "hi": "साफ़ गिलास से पीना",
+            "en": "Drink from a clean glass"
+          }
+        },
+        {
+          "id": "c",
+          "correct": false,
+          "text": {
+            "hi": "गंदे हाथ डालना",
+            "en": "Dip dirty hands in"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "साफ़ बर्तन और साफ़ गिलास पानी को सुरक्षित रखते हैं। पानी में गंदे हाथ कभी न डालें।",
+        "en": "Clean containers and glasses keep water safe. Never dip dirty hands in."
+      },
+      "audioExplanation": {
+        "hi": "audio/q004-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-sw-005",
+      "type": "truefalse",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "साफ़ दिखने वाला पानी हमेशा सुरक्षित होता है।",
+        "en": "Water that looks clear is always safe."
+      },
+      "audio": {
+        "hi": "audio/q005.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "true",
+          "correct": false,
+          "text": {
+            "hi": "सही",
+            "en": "True"
+          }
+        },
+        {
+          "id": "false",
+          "correct": true,
+          "text": {
+            "hi": "गलत",
+            "en": "False"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "अभी सही उत्तर नहीं है। आइए समझते हैं। कीटाणु आँखों से दिखाई नहीं देते।",
+        "en": "Not yet. Germs cannot be seen with our eyes."
+      },
+      "audioExplanation": {
+        "hi": "audio/q005-exp.hi.mp3"
+      }
+    }
+  ]
+}

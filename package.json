@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "db:migrate": "echo \"db:migrate: not implemented yet (T0.4)\"",
     "build:win": "echo \"packaging: not implemented yet (T6.7)\"",
-    "build:linux": "echo \"packaging: not implemented yet (T6.7)\""
+    "build:linux": "echo \"packaging: not implemented yet (T6.7)\"",
+    "narrate": "node tools/narrate"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

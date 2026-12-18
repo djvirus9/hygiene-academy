@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "class-4-handwashing-01",
+  "passPercent": 60,
+  "questions": [
+    {
+      "id": "c4-hw-001",
+      "type": "single",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "खाना खाने से पहले हमें क्या करना चाहिए?",
+        "en": "What should we do before eating?"
+      },
+      "audio": {
+        "hi": "audio/q001.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "साबुन से हाथ धोना",
+            "en": "Wash hands with soap"
+          }
+        },
+        {
+          "id": "b",
+          "correct": false,
+          "text": {
+            "hi": "हाथ पोंछ लेना",
+            "en": "Just wipe hands"
+          }
+        },
+        {
+          "id": "c",
+          "correct": false,
+          "text": {
+            "hi": "कुछ नहीं करना",
+            "en": "Do nothing"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "साबुन कीटाणुओं को हाथ से हटा देता है। सिर्फ़ पोंछने से ऐसा नहीं होता।",
+        "en": "Soap removes germs from hands. Wiping does not."
+      },
+      "audioExplanation": {
+        "hi": "audio/q001-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-hw-002",
+      "type": "truefalse",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "साबुन से हाथ धोने से कीटाणु हट जाते हैं।",
+        "en": "Washing hands with soap removes germs."
+      },
+      "audio": {
+        "hi": "audio/q002.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "true",
+          "correct": true,
+          "text": {
+            "hi": "सही",
+            "en": "True"
+          }
+        },
+        {
+          "id": "false",
+          "correct": false,
+          "text": {
+            "hi": "गलत",
+            "en": "False"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "बिल्कुल सही। साबुन और पानी मिलकर कीटाणुओं को हटाते हैं।",
+        "en": "Correct. Soap and water together remove germs."
+      },
+      "audioExplanation": {
+        "hi": "audio/q002-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-hw-003",
+      "type": "sequence",
+      "difficulty": 2,
+      "points": 20,
+      "text": {
+        "hi": "हाथ धोने के कदम सही क्रम में लगाइए।",
+        "en": "Put the hand-washing steps in the right order."
+      },
+      "audio": {
+        "hi": "audio/q003.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "s1",
+          "order": 1,
+          "text": {
+            "hi": "हाथ गीले करें",
+            "en": "Wet hands"
+          }
+        },
+        {
+          "id": "s2",
+          "order": 2,
+          "text": {
+            "hi": "साबुन लगाकर मलें",
+            "en": "Lather with soap"
+          }
+        },
+        {
+          "id": "s3",
+          "order": 3,
+          "text": {
+            "hi": "साफ़ पानी से धोएँ",
+            "en": "Rinse with clean water"
+          }
+        },
+        {
+          "id": "s4",
+          "order": 4,
+          "text": {
+            "hi": "साफ़ कपड़े से सुखाएँ",
+            "en": "Dry with a clean cloth"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "पहले हाथ गीले करते हैं, फिर साबुन मलते हैं, फिर धोते हैं और आख़िर में सुखाते हैं।",
+        "en": "Wet, lather, rinse, then dry."
+      },
+      "audioExplanation": {
+        "hi": "audio/q003-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-hw-004",
+      "type": "single",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "साबुन लगाकर हाथ कितनी देर मलने चाहिए?",
+        "en": "How long should we scrub our hands with soap?"
+      },
+      "audio": {
+        "hi": "audio/q004.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "लगभग 20 सेकंड",
+            "en": "About 20 seconds"
+          }
+        },
+        {
+          "id": "b",
+          "correct": false,
+          "text": {
+            "hi": "1 सेकंड",
+            "en": "1 second"
+          }
+        },
+        {
+          "id": "c",
+          "correct": false,
+          "text": {
+            "hi": "बिल्कुल नहीं मलना",
+            "en": "Not at all"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "लगभग 20 सेकंड मलने से हाथ अच्छी तरह साफ़ होते हैं।",
+        "en": "Scrubbing for about 20 seconds cleans hands well."
+      },
+      "audioExplanation": {
+        "hi": "audio/q004-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-hw-005",
+      "type": "truefalse",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "सिर्फ़ पानी से हाथ धोना काफ़ी है।",
+        "en": "Washing with water alone is enough."
+      },
+      "audio": {
+        "hi": "audio/q005.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "true",
+          "correct": false,
+          "text": {
+            "hi": "सही",
+            "en": "True"
+          }
+        },
+        {
+          "id": "false",
+          "correct": true,
+          "text": {
+            "hi": "गलत",
+            "en": "False"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "अभी सही उत्तर नहीं है। आइए समझते हैं। साबुन के बिना कीटाणु ठीक से नहीं हटते।",
+        "en": "Not yet. Without soap, germs do not come off properly."
+      },
+      "audioExplanation": {
+        "hi": "audio/q005-exp.hi.mp3"
+      }
+    },
+    {
+      "id": "c4-hw-006",
+      "type": "single",
+      "difficulty": 1,
+      "points": 10,
+      "text": {
+        "hi": "शौचालय जाने के बाद हमें क्या करना चाहिए?",
+        "en": "What should we do after using the toilet?"
+      },
+      "audio": {
+        "hi": "audio/q006.hi.mp3"
+      },
+      "options": [
+        {
+          "id": "a",
+          "correct": true,
+          "text": {
+            "hi": "साबुन से हाथ धोना",
+            "en": "Wash hands with soap"
+          }
+        },
+        {
+          "id": "b",
+          "correct": false,
+          "text": {
+            "hi": "सीधे खाना खाना",
+            "en": "Go straight to eat"
+          }
+        },
+        {
+          "id": "c",
+          "correct": false,
+          "text": {
+            "hi": "हाथ कपड़ों पर पोंछना",
+            "en": "Wipe hands on clothes"
+          }
+        }
+      ],
+      "explanation": {
+        "hi": "शौचालय के बाद कीटाणु हाथों पर आ सकते हैं, इसलिए साबुन से हाथ धोना ज़रूरी है।",
+        "en": "Germs can get on hands after the toilet, so washing with soap matters."
+      },
+      "audioExplanation": {
+        "hi": "audio/q006-exp.hi.mp3"
+      }
+    }
+  ]
+}

@@ -7,6 +7,8 @@ const { createMainWindow } = require('./window');
 const mediaProtocol = require('./protocol');
 const { openDatabase } = require('./db/database');
 const { registerIpc } = require('./ipc');
+const { indexContent } = require('./services/content');
+const { autoBackup } = require('./services/backup');
 
 const root = path.join(__dirname, '..', '..');
 const isDev = !app.isPackaged && process.env.HA_PROD !== '1';
@@ -36,6 +38,7 @@ if (!app.requestSingleInstanceLock()) {
   process.on('uncaughtException', (e) => logger.error('uncaughtException', e));
   process.on('unhandledRejection', (e) => logger.error('unhandledRejection', e));
 
+  const contentRoots = [path.join(root, 'content'), paths.userContentDir];
   app.whenReady().then(() => {
     let db;
     try {
@@ -52,8 +55,14 @@ if (!app.requestSingleInstanceLock()) {
       const url = (event.senderFrame && event.senderFrame.url) || '';
       return url.startsWith('file://') && url.includes('/src/renderer/');
     };
-    registerIpc(ipcMain, { db, deviceId, paths, logger, appVersion: app.getVersion(), checkSender }, logger);
-    const contentRoots = [path.join(root, 'content'), paths.userContentDir];
+    const ctx = {
+      db, deviceId, paths, logger, appVersion: app.getVersion(), checkSender, contentRoots,
+      session: { studentId: null, teacher: null },
+      showDrafts: process.env.HA_SHOW_DRAFTS === '1' || isDev,
+    };
+    try { logger.info('content indexed', indexContent(db, contentRoots, logger)); } catch (e) { logger.error('content index failed', e); }
+    registerIpc(ipcMain, ctx, logger);
+    autoBackup({ db, backupDir: paths.backupDir, logger }).then((r) => logger.info('auto backup', r)).catch((e) => logger.error('auto backup error', e));
     mediaProtocol.registerHandler({ protocol, net, roots: contentRoots, logger });
     win = createMainWindow({
       BrowserWindow, session, isDev, logger,

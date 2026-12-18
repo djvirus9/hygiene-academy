@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "class-4-safe-water-01",
+  "classLevel": "class-4",
+  "family": "water",
+  "order": 2,
+  "version": 1,
+  "status": "draft",
+  "title": {
+    "hi": "साफ़ पानी",
+    "en": "Safe Water"
+  },
+  "description": {
+    "hi": "पीने का पानी सुरक्षित कैसे रखें।",
+    "en": "How to keep drinking water safe."
+  },
+  "thumbnail": "thumbnail.svg",
+  "items": [
+    {
+      "type": "reading",
+      "key": "intro",
+      "text": {
+        "hi": "गंदा पानी पीने से पेट की बीमारियाँ हो सकती हैं।",
+        "en": "Drinking dirty water can cause stomach illness."
+      },
+      "audio": {
+        "hi": "audio/intro.hi.mp3"
+      }
+    },
+    {
+      "type": "reading",
+      "key": "store",
+      "text": {
+        "hi": "पानी हमेशा ढककर रखें और साफ़ गिलास से पिएँ।",
+        "en": "Always keep water covered and drink from a clean glass."
+      },
+      "audio": {
+        "hi": "audio/store.hi.mp3"
+      }
+    },
+    {
+      "type": "quiz",
+      "file": "quiz.json"
+    },
+    {
+      "type": "habit",
+      "habitId": "drink-safe-water"
+    }
+  ],
+  "review": {
+    "educator": "",
+    "healthReviewer": "",
+    "reviewedOn": ""
+  }
+}

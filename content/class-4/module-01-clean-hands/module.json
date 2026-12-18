@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "class-4-handwashing-01",
+  "classLevel": "class-4",
+  "family": "hand",
+  "order": 1,
+  "version": 1,
+  "status": "draft",
+  "title": {
+    "hi": "स्वच्छ हाथ",
+    "en": "Clean Hands"
+  },
+  "description": {
+    "hi": "जानिए कि हाथ कब और कैसे धोने चाहिए।",
+    "en": "Learn when and how to wash your hands."
+  },
+  "thumbnail": "thumbnail.svg",
+  "items": [
+    {
+      "type": "video",
+      "file": "lesson.mp4",
+      "lowFile": "lesson-low.mp4",
+      "captions": {
+        "hi": "captions-hi.vtt",
+        "en": "captions-en.vtt"
+      }
+    },
+    {
+      "type": "reading",
+      "key": "intro",
+      "text": {
+        "hi": "खाना खाने से पहले हाथ धोना हमें बीमारियों से बचाता है।",
+        "en": "Washing hands before eating protects us from illness."
+      },
+      "audio": {
+        "hi": "audio/intro.hi.mp3"
+      }
+    },
+    {
+      "type": "reading",
+      "key": "when",
+      "text": {
+        "hi": "खाने से पहले, शौचालय के बाद और खेलकर आने पर हाथ ज़रूर धोएँ।",
+        "en": "Wash your hands before eating, after the toilet, and after playing."
+      },
+      "audio": {
+        "hi": "audio/when.hi.mp3"
+      }
+    },
+    {
+      "type": "quiz",
+      "file": "quiz.json"
+    },
+    {
+      "type": "game",
+      "gameId": "handwash-sequence"
+    },
+    {
+      "type": "habit",
+      "habitId": "handwash-before-eating"
+    }
+  ],
+  "review": {
+    "educator": "",
+    "healthReviewer": "",
+    "reviewedOn": ""
+  }
+}

@@ -31,6 +31,12 @@ const object = (shape) => (v) => {
   }
   return good(out);
 };
+const array = (check, { min = 0, max = 100 } = {}) => (v) => {
+  if (!Array.isArray(v) || v.length < min || v.length > max) return fail('expected array');
+  const out = [];
+  for (const x of v) { const r = check(x); if (!r.ok) return fail(`item: ${r.details}`); out.push(r.value); }
+  return good(out);
+};
 const none = () => (v) => (v === undefined || v === null ? good(undefined) : fail('no input expected'));
 
-module.exports = { str, oneOf, int, bool, uuid, slug, object, optional, none };
+module.exports = { str, oneOf, int, bool, uuid, slug, object, optional, array, none };
