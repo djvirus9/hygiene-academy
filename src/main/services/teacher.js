@@ -85,11 +85,12 @@ function changePassword(ctx, { oldPassword, newPassword }) {
 
 /* ---------- students & sections ---------- */
 
+/** Sections of the current year first, then earlier years (read-only history). */
 function sectionsOverview(db) {
-  return db.prepare(`SELECT s.id, s.name, s.class_level_id AS classLevelId,
-      (SELECT COUNT(*) FROM students x WHERE x.section_id = s.id AND x.status = 'active') AS students
-    FROM sections s JOIN class_levels c ON c.id = s.class_level_id
-    WHERE s.academic_year_id = (SELECT id FROM academic_years WHERE is_current = 1) ORDER BY c.sort_order, s.name`).all();
+  return db.prepare(`SELECT s.id, s.name, s.class_level_id AS classLevelId, y.label AS yearLabel, y.is_current AS isCurrent,
+      (SELECT COUNT(*) FROM students x WHERE x.section_id = s.id ${'AND x.status = \'active\''}) AS students
+    FROM sections s JOIN class_levels c ON c.id = s.class_level_id JOIN academic_years y ON y.id = s.academic_year_id
+    ORDER BY y.is_current DESC, y.label DESC, c.sort_order, s.name`).all().map((r) => ({ ...r, isCurrent: !!r.isCurrent }));
 }
 
 function createSection(ctx, { classLevelId, name }) {
@@ -174,7 +175,8 @@ function sectionResults(db, sectionId) {
       (SELECT COUNT(*) FROM progress p WHERE p.student_id = s.id AND p.status = 'completed') AS completed,
       (SELECT MAX(last_activity_at) FROM progress p WHERE p.student_id = s.id) AS lastActivityAt,
       (SELECT ROUND(AVG(100.0 * a.score / a.max_score)) FROM attempts a WHERE a.student_id = s.id AND a.finished_at IS NOT NULL AND a.max_score > 0) AS avgPercent
-    FROM students s WHERE s.section_id = ? AND s.status = 'active' ORDER BY CAST(s.roll_number AS INTEGER)`).all(sectionId).map((r) => ({ ...r, totalModules: total }));
+    FROM students s WHERE s.section_id = ? AND (s.status = 'active' OR (SELECT is_current FROM academic_years y JOIN sections z ON z.academic_year_id = y.id WHERE z.id = s.section_id) = 0)
+    ORDER BY CAST(s.roll_number AS INTEGER)`).all(sectionId).map((r) => ({ ...r, totalModules: total }));
 }
 
 function studentResults(db, studentId) {

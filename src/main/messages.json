@@ -1,1 +1,7 @@
-{ "dbOpenFailed": "डेटाबेस नहीं खुल सका / Could not open the database." }
+{
+  "dbOpenFailed": "डेटाबेस नहीं खुल सका / Could not open the database.",
+  "dbRecoverTitle": "डेटा फ़ाइल खराब है / The data file is damaged",
+  "dbRecoverBody": "क्या आप सबसे नए अपने-आप बने बैकअप से डेटा वापस लाना चाहते हैं? खराब फ़ाइल सुरक्षित रखी जाएगी।\n\nRestore the newest automatic backup? The damaged file will be kept.",
+  "dbRecoverYes": "वापस लाएँ / Restore",
+  "dbRecoverNo": "बंद करें / Quit"
+}

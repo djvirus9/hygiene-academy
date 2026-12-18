@@ -6,9 +6,9 @@ import { guarded, narrate, replayButton, backButton, errorCard } from '../ui.js'
 import { audio } from '../audio.js';
 import { nextItem } from './mission.js';
 
-export function quiz({ module: mod, index }) {
+export function quiz({ module: mod, index, kind }) {
   return h('section', { class: 'stack' }, guarded(async () => {
-    const attempt = await api.learning.startAttempt({ moduleId: mod.id });
+    const attempt = await api.learning.startAttempt({ moduleId: mod.id, ...(kind ? { kind } : {}) });
     const box = h('div', { class: 'stack' });
     let n = 0;
     const show = () => {
@@ -85,6 +85,7 @@ export function quiz({ module: mod, index }) {
       return h('div', { class: 'stack' },
         h('p', { class: 'muted' }, t('quiz.progress', { n: num(i + 1), total: num(attempt.questions.length) })),
         h('h1', {}, pick(q.text)),
+        q.image ? h('img', { src: q.image, alt: '', style: { maxWidth: '100%', maxHeight: '240px', alignSelf: 'start' } }) : null,
         q.type === 'multi' ? h('p', { class: 'muted' }, t('quiz.multiHint')) : null,
         q.type === 'sequence' ? h('p', { class: 'muted' }, t('quiz.sequenceHint')) : null,
         list, fb, h('div', { class: 'row' }, check, replayButton(), backButton('mission', { moduleId: mod.id })));
@@ -97,6 +98,10 @@ export function quiz({ module: mod, index }) {
 export function result({ result: r, module: mod, index }) {
   audio.stop();
   const hasNext = mod.items[index + 1];
+  if (r.pre) {
+    return h('section', { class: 'stack center' }, h('h1', {}, t('result.preDone')), h('p', {}, t('result.preHelp')),
+      h('button', { class: 'btn primary', type: 'button', onClick: () => go('mission', { moduleId: mod.id }) }, t('common.next')));
+  }
   return h('section', { class: 'stack center' },
     h('h1', {}, t(r.passed ? 'result.passed' : 'result.keepGoing')),
     h('div', { class: 'card' }, h('h2', {}, `${num(r.score)} / ${num(r.maxScore)}`), h('p', {}, `${num(r.percent)}%`),

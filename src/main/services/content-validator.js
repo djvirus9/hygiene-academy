@@ -43,7 +43,7 @@ function validateContent(root) {
   const questionIds = new Map();
 
   if (!fs.existsSync(root)) return problems;
-  const classDirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'games');
+  const classDirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && !['games', 'teacher-media'].includes(d.name));
   const gamesDir = path.join(root, 'games');
   if (fs.existsSync(gamesDir)) for (const f of fs.readdirSync(gamesDir).filter((x) => x.endsWith('.json'))) validateGame(path.join(gamesDir, f));
 
@@ -79,7 +79,7 @@ function validateContent(root) {
     return true;
   }
 
-  function checkAudio(dir, manifest, rel, text, file, what) {
+  function checkAudio(dir, manifest, rel, text, file, what, relaxed) {
     const abs = mediaPath(dir, rel, file, `${what} narration`);
     if (!abs) return;
     const info = mp3Info(abs);
@@ -89,7 +89,7 @@ function validateContent(root) {
       if (info.kbps > MAX_AUDIO_KBPS) add(file, `${what} narration: bitrate ${info.kbps} kbps is above ${MAX_AUDIO_KBPS} (${rel})`, 'encode at about 64 kbps');
     }
     const key = rel.replace(/\\/g, '/');
-    if (!manifest || manifest[key] !== textHash(text)) add(file, `${what} narration is stale or not in audio-manifest.json (${rel})`, 'run: npm run narrate');
+    if (!relaxed && (!manifest || manifest[key] !== textHash(text))) add(file, `${what} narration is stale or not in audio-manifest.json (${rel})`, 'run: npm run narrate');
   }
 
   function validateGame(file) {
@@ -121,14 +121,15 @@ function validateContent(root) {
     if (!Number.isInteger(mod.order) || !Number.isInteger(mod.version)) add(modFile, 'order and version must be integers', 'fix numbers');
     needHindi(mod.title, modFile, 'title');
     needHindi(mod.description, modFile, 'description');
-    if (mod.status === 'published') {
+    const teacher = mod.source === 'teacher'; // teacher-made: no review block, thumbnail, narration or captions required
+    if (mod.status === 'published' && !teacher) {
       const r = mod.review || {};
       if (!r.educator || !r.healthReviewer || !r.reviewedOn) add(modFile, 'published module has an incomplete review block', 'fill review.educator, healthReviewer and reviewedOn, or set status to draft');
     }
     if (mod.thumbnail !== undefined) {
       const t = mediaPath(dir, mod.thumbnail, modFile, 'thumbnail');
       if (t && !/\.(svg|webp)$/i.test(t)) add(modFile, 'thumbnail must be SVG or WebP', 'convert the thumbnail');
-    } else add(modFile, 'thumbnail missing', 'add "thumbnail": "thumbnail.svg"');
+    } else if (!teacher) add(modFile, 'thumbnail missing', 'add "thumbnail": "thumbnail.svg"');
 
     let manifest = null;
     const manFile = path.join(dir, 'audio-manifest.json');
@@ -144,16 +145,16 @@ function validateContent(root) {
         if (v && fs.statSync(v).size > MAX_VIDEO_BYTES) add(modFile, `${where}: video is larger than 30 MB`, 'compress to 720p at about 1 Mbps');
         if (it.lowFile) mediaPath(dir, it.lowFile, modFile, `${where} low-quality video`);
         for (const loc of ['hi', 'en']) if (it.captions && it.captions[loc]) mediaPath(dir, it.captions[loc], modFile, `${where} ${loc} captions`);
-        if (!it.captions || !it.captions.hi) add(modFile, `${where}: Hindi captions missing`, 'add captions.hi');
+        if (!teacher && (!it.captions || !it.captions.hi)) add(modFile, `${where}: Hindi captions missing`, 'add captions.hi');
       } else if (it.type === 'reading') {
         if (!it.key || keys.has(it.key)) add(modFile, `${where}: reading needs a unique key`, 'add a unique "key"');
         keys.add(it.key);
         if (needHindi(it.text, modFile, `${where} reading text`)) {
-          if (!it.audio || !it.audio.hi) add(modFile, `${where}: narration (audio.hi) missing`, 'run: npm run narrate');
-          else checkAudio(dir, manifest, it.audio.hi, it.text.hi, modFile, `${where} reading`);
+          if (it.audio && it.audio.hi) checkAudio(dir, manifest, it.audio.hi, it.text.hi, modFile, `${where} reading`, teacher);
+          else if (!teacher) add(modFile, `${where}: narration (audio.hi) missing`, 'run: npm run narrate');
         }
       } else if (it.type === 'quiz') {
-        validateQuiz(dir, it.file, mod, manifest);
+        validateQuiz(dir, it.file, mod, manifest, teacher);
       } else if (it.type === 'habit' && !it.habitId) add(modFile, `${where}: habitId missing`, 'add habitId');
       else if (it.type === 'game') {
         if (!it.gameId) add(modFile, `${where}: gameId missing`, 'add gameId');
@@ -162,13 +163,13 @@ function validateContent(root) {
     });
   }
 
-  function validateQuiz(dir, rel, mod, manifest) {
+  function validateQuiz(dir, rel, mod, manifest, teacher) {
     const file = path.join(dir, rel || 'quiz.json');
     const quiz = readJson(file);
     if (!quiz) return;
     if (quiz.schemaVersion !== 1) add(file, 'schemaVersion must be 1', 'set "schemaVersion": 1');
     if (quiz.moduleId !== mod.id) add(file, `moduleId "${quiz.moduleId}" does not match module "${mod.id}"`, 'fix moduleId');
-    if (!Array.isArray(quiz.questions) || !quiz.questions.length) { add(file, 'questions must be a non-empty list', 'add questions'); return; }
+    if (!Array.isArray(quiz.questions) || (!quiz.questions.length && !teacher)) { add(file, 'questions must be a non-empty list', 'add questions'); return; }
     for (const q of quiz.questions) {
       const w = `question ${q.id}`;
       if (typeof q.id !== 'string' || !q.id) { add(file, 'question without id', 'add id'); continue; }
@@ -178,8 +179,8 @@ function validateContent(root) {
       if (!Number.isInteger(q.points) || q.points < 1) add(file, `${w}: points must be a positive integer`, 'fix points');
       if (![1, 2, 3].includes(q.difficulty)) add(file, `${w}: difficulty must be 1, 2 or 3`, 'fix difficulty');
       if (needHindi(q.text, file, `${w} text`)) {
-        if (!q.audio || !q.audio.hi) add(file, `${w}: narration (audio.hi) missing`, 'run: npm run narrate');
-        else checkAudio(dir, manifest, q.audio.hi, q.text.hi, file, w);
+        if (q.audio && q.audio.hi) checkAudio(dir, manifest, q.audio.hi, q.text.hi, file, w, teacher);
+        else if (!teacher) add(file, `${w}: narration (audio.hi) missing`, 'run: npm run narrate');
       }
       const opts = Array.isArray(q.options) ? q.options : [];
       if (opts.length < 2) add(file, `${w}: needs at least two options`, 'add options');
@@ -197,12 +198,16 @@ function validateContent(root) {
         const orders = opts.map((o) => o.order).sort((a, b) => a - b);
         if (!orders.every((v, i) => v === i + 1)) add(file, `${w}: sequence "order" values must be 1..${opts.length} with no gaps or duplicates`, 'fix order values');
       }
+      if (q.image !== undefined) {
+        const img = mediaPath(dir, q.image, file, `${w} image`);
+        if (img && !/\.(svg|webp|png|jpe?g)$/i.test(img)) add(file, `${w}: image must be SVG, WebP, PNG or JPEG`, 'convert the image');
+      }
       if (q.explanation !== undefined) {
         if (needHindi(q.explanation, file, `${w} explanation`)) {
-          if (!q.audioExplanation || !q.audioExplanation.hi) add(file, `${w}: explanation narration missing`, 'run: npm run narrate');
-          else checkAudio(dir, manifest, q.audioExplanation.hi, q.explanation.hi, file, `${w} explanation`);
+          if (q.audioExplanation && q.audioExplanation.hi) checkAudio(dir, manifest, q.audioExplanation.hi, q.explanation.hi, file, `${w} explanation`, teacher);
+          else if (!teacher) add(file, `${w}: explanation narration missing`, 'run: npm run narrate');
         }
-      } else add(file, `${w}: explanation missing`, 'add a kind explanation (hi and en)');
+      } else if (!teacher) add(file, `${w}: explanation missing`, 'add a kind explanation (hi and en)');
     }
   }
 

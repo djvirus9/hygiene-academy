@@ -9,7 +9,7 @@ test('renderer is isolated, Hindi renders, external navigation blocked', async (
   }));
   expect(probe.req).toBe('undefined');
   expect(probe.proc).toBe('undefined');
-  expect(probe.apiKeys).toEqual(['app', 'content', 'students', 'learning', 'auth', 'teacher', 'backup']);
+  expect(probe.apiKeys).toEqual(['app', 'content', 'students', 'learning', 'auth', 'teacher', 'backup', 'packs', 'results', 'year']);
   expect(probe.lang).toBe('hi');
   // IPC works through the envelope
   const info = await page.evaluate(() => window.api.app.getInfo());

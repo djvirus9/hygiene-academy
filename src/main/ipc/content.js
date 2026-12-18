@@ -27,7 +27,7 @@ const defs = {
   'content:listModules': {
     validate: v.object({ classLevelId: v.slug() }),
     run: (ctx, { classLevelId }) => {
-      const rows = ctx.db.prepare("SELECT id, family, sort_order AS sortOrder FROM modules WHERE class_level_id = ? AND status IN ('published'" + (ctx.showDrafts ? ",'draft'" : '') + ') ORDER BY sort_order').all(classLevelId);
+      const rows = ctx.db.prepare("SELECT id, family, status, source, sort_order AS sortOrder FROM modules WHERE class_level_id = ? AND status IN ('published','draft') ORDER BY sort_order").all(classLevelId).filter((r) => learning.isVisible(ctx, r));
       return rows.map((r) => { const m = content.readModule(ctx.db, ctx.contentRoots, r.id); return m && { id: m.id, family: m.family, order: m.order, title: m.title, description: m.description, thumbnail: m.thumbnail }; }).filter(Boolean);
     },
   },

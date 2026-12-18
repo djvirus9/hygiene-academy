@@ -4,6 +4,7 @@ import { go } from '../router.js';
 import { api } from '../api.js';
 import { guarded, narrate, replayButton, backButton, errorCard } from '../ui.js';
 import { audio } from '../audio.js';
+import * as state from '../state.js';
 
 const ICON = { video: '▶', reading: '📖', quiz: '❓', game: '🎮', habit: '🌱', activity: '✋' };
 
@@ -18,7 +19,10 @@ export function mission({ moduleId }) {
   return h('section', { class: 'stack' }, guarded(async () => {
     const mod = await api.content.getModule({ id: moduleId });
     await api.learning.markItem({ moduleId, itemType: 'reading' }).catch(() => {});
+    const as = await api.learning.assessmentStatus({ moduleId }).catch(() => ({ preAvailable: false }));
     return h('div', { class: 'stack' },
+      as.preAvailable ? h('div', { class: 'card feedback retry' }, h('p', {}, t('assess.studentBanner')),
+        h('button', { class: 'btn primary', type: 'button', onClick: () => go('quiz', { module: mod, index: mod.items.findIndex((i) => i.type === 'quiz'), kind: 'pre' }) }, t('assess.start'))) : null,
       h('h1', {}, pick(mod.title)), h('p', {}, pick(mod.description)),
       h('ol', { class: 'stack', style: { listStyle: 'none', padding: '0', margin: '0' } }, mod.items.map((it, i) =>
         h('li', {}, h('button', { class: 'card clickable', type: 'button', style: { width: '100%' }, onClick: () => openItem(mod, i) },
@@ -41,7 +45,7 @@ export function reading({ module: mod, index }) {
 export function video({ module: mod, index }) {
   const it = mod.items[index];
   const loc = getLocale();
-  let low = false;
+  let low = state.get().settings.low_resource === 'on' && !!it.lowUrl; // low-resource mode starts with the small video
   const v = h('video', { controls: true, preload: 'metadata', 'aria-label': pick(mod.title), style: { width: '100%', maxHeight: '60vh', background: '#000' } });
   const setSource = (keepTime) => {
     const at = keepTime ? v.currentTime : 0;
@@ -59,7 +63,7 @@ export function video({ module: mod, index }) {
   api.learning.getVideoPosition({ moduleId: mod.id }).then((r) => {
     if (r.seconds > 1) v.addEventListener('loadedmetadata', () => { v.currentTime = r.seconds; }, { once: true });
   }).catch(() => {});
-  const lowBtn = it.lowUrl ? h('button', { class: 'btn', type: 'button', 'aria-pressed': 'false', onClick: () => {
+  const lowBtn = it.lowUrl ? h('button', { class: 'btn', type: 'button', 'aria-pressed': String(low), onClick: () => {
     low = !low; lowBtn.setAttribute('aria-pressed', String(low)); setSource(true); v.play().catch(() => {});
   } }, t('video.lowQuality')) : null;
   return h('section', { class: 'stack' }, h('h1', {}, pick(mod.title)), v, msg,

@@ -11,3 +11,5 @@ Every third-party asset, font, voice and model, with source and licence.
 | better-sqlite3, Electron, electron-builder, Playwright, axe-core | tools/libs | npm | MIT / MPL-2.0 (axe-core) | T0.x |
 
 **Before any school deployment:** replace the placeholder narration with audio from an engine and voice whose licence permits redistribution (for example Piper with a permissively licensed Hindi voice), and have a native speaker review it.
+| Chart.js 4.6.3 (`src/renderer/assets/vendor/chart.umd.js`) | library | npm chart.js | MIT | Phase 3 |
+| adm-zip 0.6.1 | library (content packs) | npm adm-zip | MIT | Phase 4 |

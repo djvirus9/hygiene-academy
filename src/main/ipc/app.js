@@ -21,7 +21,7 @@ const defs = {
     run: (ctx) => {
       const out = {};
       for (const r of ctx.db.prepare('SELECT key, value FROM settings').all()) {
-        if (r.key in WRITABLE || ['school_name', 'allow_self_registration', 'inactivity_timeout_sec'].includes(r.key)) out[r.key] = r.value;
+        if (r.key in WRITABLE || ['school_name', 'allow_self_registration', 'inactivity_timeout_sec', 'low_resource', 'kiosk_mode'].includes(r.key)) out[r.key] = r.value;
       }
       return out;
     },

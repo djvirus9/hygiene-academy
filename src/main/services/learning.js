@@ -11,9 +11,14 @@ const now = () => new Date().toISOString();
 const MAX_TRIES = 2;
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
+/** Students see published modules. Draft *pack* content is shown only in dev/showDrafts. Teacher drafts never. */
+function isVisible(ctx, m) {
+  return m.status === 'published' || (m.status === 'draft' && m.source === 'pack' && !!ctx.showDrafts);
+}
+
 function moduleRow(ctx, moduleId) {
   const m = ctx.db.prepare('SELECT * FROM modules WHERE id = ?').get(moduleId);
-  if (!m || m.status === 'retired' || (m.status === 'draft' && !ctx.showDrafts)) throw new AppError('NOT_FOUND', 'error.notFound');
+  if (!m || !isVisible(ctx, m)) throw new AppError('NOT_FOUND', 'error.notFound');
   return m;
 }
 
@@ -32,14 +37,25 @@ function loadQuestions(ctx, moduleId) {
   const mod = ctx.db.prepare('SELECT path FROM modules WHERE id = ?').get(moduleId);
   return qs.map((q) => {
     const media = q.media_json ? JSON.parse(q.media_json) : {};
-    const u = (m) => (m && m.hi ? { hi: mediaUrl(`${mod.path}/${m.hi}`) } : null);
+    const u = (m) => (m && m.hi ? { hi: mediaUrl(media.abs ? m.hi : `${mod.path}/${m.hi}`) } : null);
+    const image = media.image ? mediaUrl(media.abs ? media.image : `${mod.path}/${media.image}`) : null;
     const options = opts.all(q.id).map((o) => { const t = JSON.parse(o.text_json); const id = t.id; delete t.id; return { id, text: t }; });
     return {
       id: q.id, type: q.type, points: q.points, difficulty: q.difficulty,
-      text: JSON.parse(q.text_json), audio: u(media.audio),
+      text: JSON.parse(q.text_json), audio: u(media.audio), image,
       options: q.type === 'sequence' || q.type === 'multi' || q.type === 'single' ? shuffle(options) : options,
     };
   });
+}
+
+const assessmentOn = (ctx, moduleId) => (ctx.db.prepare('SELECT value FROM settings WHERE key = ?').get(`assess:${moduleId}`) || {}).value === 'on';
+const preDone = (ctx, studentId, moduleId) => !!ctx.db.prepare("SELECT 1 FROM attempts WHERE student_id = ? AND module_id = ? AND kind = 'pre' AND finished_at IS NOT NULL").get(studentId, moduleId);
+const hasQuizAttempt = (ctx, studentId, moduleId) => !!ctx.db.prepare("SELECT 1 FROM attempts WHERE student_id = ? AND module_id = ? AND kind = 'quiz' AND finished_at IS NOT NULL").get(studentId, moduleId);
+/** The pre-check is offered once, before the student's first scored attempt. */
+function preAvailable(ctx, studentId, moduleId) { return assessmentOn(ctx, moduleId) && !preDone(ctx, studentId, moduleId) && !hasQuizAttempt(ctx, studentId, moduleId); }
+function assessmentStatus(ctx, { moduleId }) {
+  const studentId = requireStudent(ctx); moduleRow(ctx, moduleId);
+  return { enabled: assessmentOn(ctx, moduleId), preAvailable: preAvailable(ctx, studentId, moduleId) };
 }
 
 function startAttempt(ctx, { moduleId, kind }) {
@@ -47,11 +63,12 @@ function startAttempt(ctx, { moduleId, kind }) {
   const mod = moduleRow(ctx, moduleId);
   const questions = loadQuestions(ctx, moduleId);
   if (!questions.length) throw new AppError('NOT_FOUND', 'error.notFound');
+  if (kind === 'pre' && !preAvailable(ctx, studentId, moduleId)) throw new AppError('CONFLICT', 'assess.notAvailable');
   const id = crypto.randomUUID();
   const max = questions.reduce((s, q) => s + q.points, 0);
   ctx.db.prepare('INSERT INTO attempts (id, student_id, module_id, kind, started_at, max_score, device_id) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(id, studentId, mod.id, kind || 'quiz', now(), max, ctx.deviceId);
-  ctx.db.prepare(`INSERT INTO progress (student_id, module_id, status, last_activity_at) VALUES (?, ?, 'in_progress', ?)
+  if (kind !== 'pre') ctx.db.prepare(`INSERT INTO progress (student_id, module_id, status, last_activity_at) VALUES (?, ?, 'in_progress', ?)
     ON CONFLICT(student_id, module_id) DO UPDATE SET last_activity_at = excluded.last_activity_at,
       status = CASE WHEN progress.status = 'completed' THEN 'completed' ELSE 'in_progress' END`).run(studentId, mod.id, now());
   events.record(ctx, 'attempt.start', { attemptId: id, moduleId }, { studentId });
@@ -117,6 +134,13 @@ function finishAttempt(ctx, { attemptId }) {
   if (!at) throw new AppError('NOT_FOUND', 'error.notFound');
   const mod = ctx.db.prepare('SELECT * FROM modules WHERE id = ?').get(at.module_id);
   if (at.finished_at) return resultFor(ctx, at, mod, { newBadges: [], garden: null, pointsEarned: 0 });
+  if (at.kind === 'pre') { // pre-check: recorded for the teacher's learning-gain report, no points, badges or progress
+    let sc = 0;
+    for (const r of ctx.db.prepare(POINTS_SQL).all(attemptId, attemptId, at.module_id)) if (r.got) sc += r.tries === 1 ? r.points : Math.ceil(r.points / 2);
+    ctx.db.prepare('UPDATE attempts SET score = ?, finished_at = ? WHERE id = ?').run(sc, now(), attemptId);
+    events.record(ctx, 'attempt.finish', { attemptId, moduleId: mod.id, score: sc, max: at.max_score, pre: true }, { studentId });
+    return { ...resultFor(ctx, { ...at, score: sc }, mod, { newBadges: [], garden: null, pointsEarned: 0 }), pre: true };
+  }
 
   let score = 0;
   for (const r of ctx.db.prepare(POINTS_SQL).all(attemptId, attemptId, at.module_id)) {
@@ -237,4 +261,4 @@ function markItem(ctx, { moduleId, itemType }) {
   return {};
 }
 
-module.exports = { startAttempt, submitAnswer, finishAttempt, getProgress, getBadges, getGarden, listHabits, logHabit, saveVideoPosition, getVideoPosition, markItem, moduleRow };
+module.exports = { assessmentStatus, isVisible, startAttempt, submitAnswer, finishAttempt, getProgress, getBadges, getGarden, listHabits, logHabit, saveVideoPosition, getVideoPosition, markItem, moduleRow };

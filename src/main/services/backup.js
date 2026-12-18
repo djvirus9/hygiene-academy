@@ -39,6 +39,28 @@ async function autoBackup({ db, backupDir, logger, now = new Date() }) {
 
 module.exports = { autoBackup, KEEP };
 
+/* ---------- password protection (AES-256-GCM, scrypt-derived key) ---------- */
+const MAGIC = Buffer.from('HABK1\0');
+const fail = (code) => Object.assign(new Error(code), { code });
+
+function encryptBuffer(plain, password) {
+  const salt = crypto.randomBytes(16); const iv = crypto.randomBytes(12);
+  const key = crypto.scryptSync(password, salt, 32);
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(plain), c.final()]);
+  return Buffer.concat([MAGIC, salt, iv, c.getAuthTag(), ct]);
+}
+function decryptBuffer(buf, password) {
+  const salt = buf.slice(6, 22); const iv = buf.slice(22, 34); const tag = buf.slice(34, 50);
+  const d = crypto.createDecipheriv('aes-256-gcm', crypto.scryptSync(password, salt, 32), iv);
+  d.setAuthTag(tag);
+  try { return Buffer.concat([d.update(buf.slice(50)), d.final()]); } catch (_) { throw fail('BACKUP_PASSWORD'); }
+}
+function isEncrypted(file) {
+  const fd = fs.openSync(file, 'r'); const b = Buffer.alloc(6); fs.readSync(fd, b, 0, 6, 0); fs.closeSync(fd);
+  return b.equals(MAGIC);
+}
+
 /* ---------- manual backup, restore ---------- */
 
 function metadataFor(db, version, deviceId) {
@@ -49,23 +71,39 @@ function metadataFor(db, version, deviceId) {
 }
 
 /** Write <dest> (a .hab file = db + metadata in one JSON-less container: db file plus .json sidecar). */
-async function manualBackup({ db, destFile, version, deviceId }) {
-  await db.backup(destFile);
+async function manualBackup({ db, destFile, version, deviceId, password }) {
+  const plainFile = password ? `${destFile}.tmp-${process.pid}` : destFile;
+  await db.backup(plainFile);
+  if (password) {
+    fs.writeFileSync(destFile, encryptBuffer(fs.readFileSync(plainFile), password));
+    for (const x of ['', '-wal', '-shm']) fs.rmSync(plainFile + x, { force: true });
+  }
   const meta = metadataFor(db, version, deviceId);
+  meta.encrypted = !!password;
   meta.sha256 = crypto.createHash('sha256').update(fs.readFileSync(destFile)).digest('hex');
   fs.writeFileSync(destFile + '.json', JSON.stringify(meta, null, 2));
   return meta;
 }
 
 /** Validate a backup file. Returns metadata or throws a coded error. */
-function verifyBackup(file) {
-  const fail = (code) => Object.assign(new Error(code), { code });
+function verifyBackup(file, password) {
   if (!fs.existsSync(file)) throw fail('BACKUP_MISSING');
   const metaFile = file + '.json';
   if (fs.existsSync(metaFile)) {
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
     if (crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== meta.sha256) throw fail('BACKUP_CHECKSUM');
   }
+  let target = file; let tmp = null;
+  if (isEncrypted(file)) {
+    if (!password) throw fail('BACKUP_NEEDS_PASSWORD');
+    tmp = path.join(require('node:os').tmpdir(), `ha-verify-${process.pid}-${Date.now()}.db`);
+    fs.writeFileSync(tmp, decryptBuffer(fs.readFileSync(file), password));
+    target = tmp;
+  }
+  try { return verifyPlain(target); } finally { if (tmp) for (const x of ['', '-wal', '-shm']) fs.rmSync(tmp + x, { force: true }); }
+}
+
+function verifyPlain(file) {
   let d;
   try { d = new Database(file, { readonly: true, fileMustExist: true }); } catch (_) { throw fail('BACKUP_INVALID'); }
   try {
@@ -76,10 +114,11 @@ function verifyBackup(file) {
 }
 
 /** Stage a restore: verified copy placed next to the DB. Applied by applyPendingRestore at next start. */
-function stageRestore({ file, dataDir }) {
-  verifyBackup(file);
+function stageRestore({ file, dataDir, password }) {
+  verifyBackup(file, password);
   const pending = path.join(dataDir, 'restore-pending.db');
-  fs.copyFileSync(file, pending);
+  if (isEncrypted(file)) fs.writeFileSync(pending, decryptBuffer(fs.readFileSync(file), password));
+  else fs.copyFileSync(file, pending);
   return pending;
 }
 
@@ -108,3 +147,13 @@ module.exports.manualBackup = manualBackup;
 module.exports.verifyBackup = verifyBackup;
 module.exports.stageRestore = stageRestore;
 module.exports.applyPendingRestore = applyPendingRestore;
+module.exports.isEncrypted = isEncrypted;
+
+/** Newest automatic backup that passes verification, or null. Used for corrupt-database recovery. */
+function latestGoodAutoBackup(backupDir) {
+  if (!fs.existsSync(backupDir)) return null;
+  const files = fs.readdirSync(backupDir).filter((f) => /^auto-.*\.db$/.test(f)).sort().reverse();
+  for (const f of files) { try { verifyBackup(path.join(backupDir, f)); return path.join(backupDir, f); } catch (_) { /* try older */ } }
+  return null;
+}
+module.exports.latestGoodAutoBackup = latestGoodAutoBackup;

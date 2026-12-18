@@ -3,7 +3,7 @@ import { t, pick, num } from '../i18n.js';
 import { go } from '../router.js';
 import { api } from '../api.js';
 import * as state from '../state.js';
-import { guarded, errorCard, setBand, applyPrefs } from '../ui.js';
+import { guarded, errorCard, setBand, applyPrefs, drawChart } from '../ui.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const field = (id, labelKey, attrs = {}) => h('div', { class: 'field' }, h('label', { for: id }, t(labelKey)), h('input', { id, ...attrs }));
@@ -65,7 +65,8 @@ export function tHome() {
   setBand('C');
   const card = (route, key) => h('button', { class: 'card clickable tile', type: 'button', onClick: () => go(route) }, t(key));
   return h('section', { class: 'stack' }, h('h1', {}, t('teacher.home')),
-    h('div', { class: 'grid' }, card('tStudents', 'teacher.students'), card('tResults', 'teacher.results'), card('tReteach', 'teacher.reteach'), card('tHabits', 'teacher.habits'), card('tBackup', 'teacher.backup')),
+    h('div', { class: 'grid' }, card('tStudents', 'teacher.students'), card('tResults', 'teacher.results'), card('tReteach', 'teacher.reteach'), card('tHabits', 'teacher.habits'),
+      card('tAssessment', 'teacher.assessment'), card('tLessons', 'teacher.lessons'), card('tExchange', 'teacher.exchange'), card('tBackup', 'teacher.backup'), card('tYear', 'teacher.year'), card('tSettings', 'teacher.settings')),
     h('button', { class: 'btn', type: 'button', onClick: async () => { await api.auth.logout(); go('gateway'); } }, t('teacher.logout')));
 }
 
@@ -150,7 +151,7 @@ export function tResults() {
         h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, r.rollNumber), h('td', {}, r.displayName), h('td', {}, `${num(r.completed)} / ${num(r.totalModules)}`),
           h('td', {}, r.avgPercent == null ? '–' : `${num(r.avgPercent)}%`), h('td', {}, num(r.totalPoints)), h('td', {}, r.lastActivityAt ? r.lastActivityAt.slice(0, 10) : '–'),
           h('td', {}, h('button', { class: 'btn', type: 'button', onClick: () => go('tStudent', { student: r }) }, t('teacher.details')))))))));
-      body.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onClick: async () => { try { const r = await api.teacher.exportResults({ sectionId: sp.value() }); msg.textContent = r.saved ? t('teacher.exported') : ''; } catch (e) { fail(msg)(e); } } }, t('teacher.exportCsv'))));
+      body.append(h('div', { class: 'row hide-print' }, h('button', { class: 'btn', type: 'button', onClick: async () => { try { const r = await api.teacher.savePdf({ name: 'class-report' }); msg.textContent = r.saved ? t('teacher.exported') : ''; } catch (e) { fail(msg)(e); } } }, t('teacher.savePdf')), h('button', { class: 'btn', type: 'button', onClick: async () => { try { const r = await api.teacher.exportResults({ sectionId: sp.value() }); msg.textContent = r.saved ? t('teacher.exported') : ''; } catch (e) { fail(msg)(e); } } }, t('teacher.exportCsv'))));
     };
     await draw();
     return h('div', { class: 'stack' }, h('h1', {}, t('teacher.results')), h('div', { class: 'row' }, h('label', { for: 'sec' }, t('teacher.section')), sp.sel), body, msg, tBack());
@@ -176,6 +177,7 @@ export function certificate({ student, rows, titles }) {
     h('p', {}, t('cert.for')), h('ul', { style: { listStyle: 'none', padding: '0' } }, done.map((r) => h('li', {}, pick(titles[r.moduleId] || {})))),
     h('p', { class: 'muted' }, new Date().toISOString().slice(0, 10))),
     h('div', { class: 'row hide-print' }, h('button', { class: 'btn primary', type: 'button', onClick: () => window.print() }, t('teacher.print')),
+      h('button', { class: 'btn', type: 'button', onClick: () => api.teacher.savePdf({ name: 'certificate' }).catch(() => {}) }, t('teacher.savePdf')),
       h('button', { class: 'btn', type: 'button', onClick: () => go('tResults') }, t('common.back'))));
 }
 
@@ -210,6 +212,14 @@ export function tHabits() {
       clear(body);
       if (!sp.value()) return;
       const rep = await api.teacher.habitReport({ sectionId: sp.value() });
+      const byDay = new Map();
+      for (const r of rep.rows) { const a = byDay.get(r.date) || { d: 0, n: 0 }; a.d += r.done > 0 ? 1 : 0; a.n += 1; byDay.set(r.date, a); }
+      if (byDay.size) {
+        const days = [...byDay.keys()].sort();
+        const canvas = h('canvas', { role: 'img', 'aria-label': t('habit.adoption'), height: '120' });
+        body.append(h('div', { class: 'card' }, h('h2', {}, t('habit.adoption')), canvas));
+        drawChart(canvas, { type: 'line', data: { labels: days, datasets: [{ label: t('habit.adoption'), data: days.map((d) => Math.round((100 * byDay.get(d).d) / byDay.get(d).n)), borderColor: '#0b6e99', backgroundColor: '#0b6e99' }] }, options: { scales: { y: { min: 0, max: 100 } } } });
+      }
       for (const hb of rep.habits) {
         const mine = rep.rows.filter((r) => r.habitId === hb.id);
         const todayRow = mine.find((r) => r.date === today());
@@ -231,9 +241,10 @@ export function tBackup() {
     const list = await api.backup.list();
     const msg = h('p', { role: 'alert', 'aria-live': 'polite' });
     return h('div', { class: 'stack' }, h('h1', {}, t('teacher.backup')), h('p', {}, t('backup.help')),
+      field('bk-pass', 'backup.password', { type: 'password', autocomplete: 'off', maxlength: '100' }), h('p', { class: 'muted' }, t('backup.passwordHelp')),
       h('div', { class: 'row' },
-        h('button', { class: 'btn primary', type: 'button', onClick: async () => { try { const r = await api.backup.create(); msg.textContent = r.saved ? t('backup.saved') : ''; if (r.saved) go('tBackup'); } catch (e) { msg.textContent = t(e.messageKey || 'error.internal'); } } }, t('backup.create')),
-        h('button', { class: 'btn', type: 'button', onClick: async () => { if (!window.confirm(t('backup.confirmRestore'))) return; try { const r = await api.backup.restore(); msg.textContent = r.restored ? t('backup.restarting') : ''; } catch (e) { msg.textContent = t(e.messageKey || 'error.internal'); } } }, t('backup.restore'))),
+        h('button', { class: 'btn primary', type: 'button', onClick: async () => { try { const pw = val('bk-pass'); const r = await api.backup.create(pw ? { password: pw } : {}); msg.textContent = r.saved ? t('backup.saved') : ''; if (r.saved) go('tBackup'); } catch (e) { msg.textContent = t(e.messageKey || 'error.internal'); } } }, t('backup.create')),
+        h('button', { class: 'btn', type: 'button', onClick: async () => { if (!window.confirm(t('backup.confirmRestore'))) return; try { const pw = val('bk-pass'); const r = await api.backup.restore(pw ? { password: pw } : {}); msg.textContent = r.restored ? t('backup.restarting') : ''; } catch (e) { msg.textContent = t(e.messageKey || 'error.internal'); } } }, t('backup.restore'))),
       msg, h('h2', {}, t('backup.recent')),
       list.length ? h('ul', {}, list.map((b) => h('li', {}, `${b.createdAt.slice(0, 16).replace('T', ' ')} — ${t(`backup.kind.${b.kind}`)}`))) : h('p', {}, t('teacher.noActivity')), tBack());
   });

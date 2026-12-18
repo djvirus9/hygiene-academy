@@ -21,7 +21,9 @@
     "build:win": "electron-builder --win nsis portable --x64",
     "build:linux": "electron-builder --linux AppImage deb --x64",
     "narrate": "node tools/narrate",
-    "build:dir": "electron-builder --dir"
+    "build:dir": "electron-builder --dir",
+    "pack:build": "node tools/build-pack",
+    "pack:import": "node tools/import-pack"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
@@ -30,7 +32,9 @@
     "electron-builder": "26.18.0"
   },
   "dependencies": {
-    "better-sqlite3": "13.2.0"
+    "adm-zip": "0.6.1",
+    "better-sqlite3": "13.2.0",
+    "chart.js": "4.6.3"
   },
   "author": "Hygiene Academy contributors",
   "build": {

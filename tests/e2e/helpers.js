@@ -35,3 +35,18 @@ async function axeViolations(page) {
 }
 module.exports.seed = seed;
 module.exports.axeViolations = axeViolations;
+
+const passwords = require('../../src/main/services/passwords');
+function seedTeacher(dir) {
+  const db = openDatabase(path.join(dir, 'hygiene.db'));
+  db.prepare("INSERT INTO teachers (id, name, username, password_hash, recovery_hash, role, created_at, updated_at) VALUES ('t1','Sita','sita',?,?,'admin','x','x')").run(passwords.hash('secret1'), passwords.hash('AAAAA-BBBBB-CCCCC-DDDDD'));
+  db.close();
+}
+async function teacherLogin(page) {
+  await page.getByRole('button', { name: 'शिक्षक', exact: true }).click();
+  await page.fill('#li-user', 'sita'); await page.fill('#li-pass', 'secret1');
+  await page.getByRole('button', { name: 'लॉग इन' }).click();
+  await page.locator('h1').filter({ hasText: 'शिक्षक पन्ना' }).waitFor();
+}
+module.exports.seedTeacher = seedTeacher;
+module.exports.teacherLogin = teacherLogin;

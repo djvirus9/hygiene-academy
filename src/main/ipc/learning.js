@@ -20,6 +20,7 @@ const defs = {
   'learning:logHabit': { validate: v.object({ habitId: v.slug(), done: v.bool() }), run: (ctx, i) => l.logHabit(ctx, i) },
   'learning:markItem': { validate: v.object({ moduleId: v.slug(), itemType: v.oneOf(['video', 'reading', 'game', 'activity', 'habit']) }), run: (ctx, i) => l.markItem(ctx, i) },
   'learning:saveVideoPosition': { validate: v.object({ moduleId: v.slug(), seconds: v.int({ min: 0, max: 36000 }) }), run: (ctx, i) => l.saveVideoPosition(ctx, i) },
+  'learning:assessmentStatus': { validate: v.object({ moduleId: v.slug() }), run: (ctx, i) => l.assessmentStatus(ctx, i) },
   'learning:getVideoPosition': { validate: v.object({ moduleId: v.slug() }), run: (ctx, i) => l.getVideoPosition(ctx, i) },
 };
 module.exports = { defs };

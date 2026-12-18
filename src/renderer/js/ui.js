@@ -38,7 +38,7 @@ export function applyPrefs(prefs = {}, settings = {}) {
   const loc = prefs.locale || settings.default_locale || 'hi';
   setLocale(loc);
   root.dataset.text = prefs.textSize || settings.text_size || 'normal';
-  root.dataset.motion = (prefs.motion || settings.reduced_motion === 'on' && 'reduced') || 'normal';
+  root.dataset.motion = prefs.motion || (settings.reduced_motion === 'on' || settings.low_resource === 'on' ? 'reduced' : 'normal');
   audio.setMuted((prefs.narration || settings.narration_default || 'on') === 'off');
 }
 
@@ -69,3 +69,21 @@ export function backButton(route, params) {
 }
 
 export const familyKey = (f) => `family.${f}`;
+
+/** Chart.js is a local file, loaded on first use. */
+export function loadChart() {
+  if (window.Chart) return Promise.resolve(window.Chart);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'assets/vendor/chart.umd.js';
+    s.onload = () => resolve(window.Chart);
+    s.onerror = () => reject(new Error('chart.js missing'));
+    document.head.append(s);
+  });
+}
+
+/** Draw a chart into a canvas with an accessible label. Failure to load charts never breaks the page (tables stay). */
+export async function drawChart(canvas, config) {
+  try { const Chart = await loadChart(); Chart.defaults.animation = false; Chart.defaults.font.family = 'Noto Sans Devanagari, Noto Sans, sans-serif'; return new Chart(canvas, config); }
+  catch (e) { console.warn('chart unavailable', e); canvas.hidden = true; return null; }
+}

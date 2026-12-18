@@ -9,6 +9,8 @@ const { openDatabase } = require('./db/database');
 const { registerIpc } = require('./ipc');
 const { indexContent } = require('./services/content');
 const { autoBackup, applyPendingRestore } = require('./services/backup');
+const { openWithRecovery } = require('./services/recovery');
+const messages = require('./messages.json');
 
 const root = path.join(__dirname, '..', '..');
 const isDev = !app.isPackaged && process.env.HA_PROD !== '1';
@@ -45,10 +47,12 @@ if (!app.requestSingleInstanceLock()) {
     applyPendingRestore({ dbPath: paths.dbPath, dataDir: paths.dataDir, backupDir: paths.backupDir, logger });
     let db;
     try {
-      db = openDatabase(paths.dbPath, { logger });
+      db = openWithRecovery({
+        paths, logger, open: () => openDatabase(paths.dbPath, { logger }),
+        ask: () => dialog.showMessageBoxSync({ type: 'warning', title: messages.dbRecoverTitle, message: messages.dbRecoverTitle, detail: messages.dbRecoverBody, buttons: [messages.dbRecoverYes, messages.dbRecoverNo], defaultId: 0, cancelId: 1 }) === 0,
+      });
     } catch (e) {
-      logger.error('database open failed', e);
-      dialog.showErrorBox('Hygiene Academy', require('./messages.json').dbOpenFailed + '\n' + e.code);
+      dialog.showErrorBox('Hygiene Academy', messages.dbOpenFailed + '\n' + (e.code || ''));
       app.quit();
       return;
     }
@@ -57,8 +61,17 @@ if (!app.requestSingleInstanceLock()) {
       const url = (event.senderFrame && event.senderFrame.url) || '';
       return url.startsWith('file://') && url.includes('/src/renderer/');
     };
+    // Tests can answer file dialogs by setting HA_TEST_FILE at run time. Unset in normal use.
+    const dlg = {
+      showSaveDialog: (o) => (process.env.HA_TEST_FILE ? Promise.resolve({ canceled: false, filePath: process.env.HA_TEST_FILE }) : dialog.showSaveDialog(win, o)),
+      showOpenDialog: (o) => (process.env.HA_TEST_FILE ? Promise.resolve({ canceled: false, filePaths: [process.env.HA_TEST_FILE] }) : dialog.showOpenDialog(win, o)),
+    };
+    let allowQuit = false;
     const ctx = {
-      db, deviceId, paths, logger, dialog, relaunch: () => { app.relaunch(); app.exit(0); }, appVersion: app.getVersion(), checkSender, contentRoots,
+      db, deviceId, paths, logger, dialog: dlg, relaunch: () => { app.relaunch(); app.exit(0); }, appVersion: app.getVersion(), checkSender, contentRoots,
+      applyKiosk: (on) => { if (win) win.setKiosk(on); },
+      quit: () => { allowQuit = true; app.quit(); },
+      printToPdf: () => win.webContents.printToPDF({ printBackground: true, pageSize: 'A4' }),
       session: { studentId: null, teacher: null },
       showDrafts: process.env.HA_SHOW_DRAFTS === '1' || isDev,
     };
@@ -68,6 +81,8 @@ if (!app.requestSingleInstanceLock()) {
     mediaProtocol.registerHandler({ protocol, net, roots: contentRoots, logger });
     win = createMainWindow({
       BrowserWindow, session, isDev, logger,
+      kiosk: process.env.HA_KIOSK === '1' || db.prepare("SELECT value FROM settings WHERE key = 'kiosk_mode'").get()?.value === 'on',
+      canQuit: () => allowQuit,
       rendererIndex: path.join(root, 'src', 'renderer', 'index.html'),
     });
   });
