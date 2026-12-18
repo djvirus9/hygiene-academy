@@ -38,3 +38,73 @@ async function autoBackup({ db, backupDir, logger, now = new Date() }) {
 }
 
 module.exports = { autoBackup, KEEP };
+
+/* ---------- manual backup, restore ---------- */
+
+function metadataFor(db, version, deviceId) {
+  const count = (t) => db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c;
+  return { app: 'hygiene-academy', appVersion: version, deviceId, createdAt: new Date().toISOString(),
+    schema: db.prepare('SELECT id FROM schema_migrations ORDER BY id DESC LIMIT 1').get().id,
+    counts: { students: count('students'), attempts: count('attempts'), events: count('activity_events') } };
+}
+
+/** Write <dest> (a .hab file = db + metadata in one JSON-less container: db file plus .json sidecar). */
+async function manualBackup({ db, destFile, version, deviceId }) {
+  await db.backup(destFile);
+  const meta = metadataFor(db, version, deviceId);
+  meta.sha256 = crypto.createHash('sha256').update(fs.readFileSync(destFile)).digest('hex');
+  fs.writeFileSync(destFile + '.json', JSON.stringify(meta, null, 2));
+  return meta;
+}
+
+/** Validate a backup file. Returns metadata or throws a coded error. */
+function verifyBackup(file) {
+  const fail = (code) => Object.assign(new Error(code), { code });
+  if (!fs.existsSync(file)) throw fail('BACKUP_MISSING');
+  const metaFile = file + '.json';
+  if (fs.existsSync(metaFile)) {
+    const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+    if (crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== meta.sha256) throw fail('BACKUP_CHECKSUM');
+  }
+  let d;
+  try { d = new Database(file, { readonly: true, fileMustExist: true }); } catch (_) { throw fail('BACKUP_INVALID'); }
+  try {
+    if (d.pragma('integrity_check', { simple: true }) !== 'ok') throw fail('BACKUP_CORRUPT');
+    d.prepare('SELECT COUNT(*) FROM students').get();
+  } catch (e) { if (String(e.code).startsWith('BACKUP_')) throw e; throw fail('BACKUP_INVALID'); } finally { d.close(); }
+  return true;
+}
+
+/** Stage a restore: verified copy placed next to the DB. Applied by applyPendingRestore at next start. */
+function stageRestore({ file, dataDir }) {
+  verifyBackup(file);
+  const pending = path.join(dataDir, 'restore-pending.db');
+  fs.copyFileSync(file, pending);
+  return pending;
+}
+
+/** Run before the DB is opened. Keeps the old DB as a pre-restore safety copy. Returns true if a restore was applied. */
+function applyPendingRestore({ dbPath, dataDir, backupDir, logger }) {
+  const pending = path.join(dataDir, 'restore-pending.db');
+  if (!fs.existsSync(pending)) return false;
+  try {
+    verifyBackup(pending);
+    fs.mkdirSync(backupDir, { recursive: true });
+    if (fs.existsSync(dbPath)) {
+      const keep = path.join(backupDir, `pre-restore-${Date.now()}.db`);
+      for (const x of ['', '-wal', '-shm']) if (fs.existsSync(dbPath + x)) fs.renameSync(dbPath + x, keep + x);
+    }
+    fs.renameSync(pending, dbPath);
+    logger && logger.info('restore applied');
+    return true;
+  } catch (e) {
+    logger && logger.error('restore failed; keeping current database', e);
+    fs.rmSync(pending, { force: true });
+    return false;
+  }
+}
+
+module.exports.manualBackup = manualBackup;
+module.exports.verifyBackup = verifyBackup;
+module.exports.stageRestore = stageRestore;
+module.exports.applyPendingRestore = applyPendingRestore;

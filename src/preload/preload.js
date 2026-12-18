@@ -10,4 +10,7 @@ contextBridge.exposeInMainWorld('api', Object.freeze({
   content: ns('content', ['listModules', 'getModule', 'getGame']),
   students: ns('students', ['listClasses', 'listSections', 'listRollNumbers', 'enter', 'verifyPin', 'setPin', 'selfRegister', 'getProfile', 'updatePreferences', 'leave']),
   learning: ns('learning', ['startAttempt', 'submitAnswer', 'finishAttempt', 'getProgress', 'getBadges', 'getGarden', 'listHabits', 'logHabit', 'markItem', 'saveVideoPosition', 'getVideoPosition']),
+  auth: ns('auth', ['status', 'setupFirstTeacher', 'login', 'logout', 'resetWithRecoveryKey', 'changePassword', 'addAdmin']),
+  teacher: ns('teacher', ['listSections', 'createSection', 'listStudents', 'addStudent', 'updateStudent', 'resetPin', 'importCsv', 'sectionResults', 'studentResults', 'reteach', 'moduleTitles', 'habitReport', 'logClassHabit', 'exportResults']),
+  backup: ns('backup', ['create', 'list', 'restore']),
 }));

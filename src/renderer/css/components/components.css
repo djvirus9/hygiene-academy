@@ -30,3 +30,12 @@ table.data { width: 100%; border-collapse: collapse; background: var(--surface);
 table.data th, table.data td { text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 table.data th { background: var(--primary-soft); }
 .splash { min-height: 70vh; display: grid; place-items: center; text-align: center; }
+.bar { display: inline-block; height: 12px; background: var(--primary); border-radius: 6px; min-width: 2px; vertical-align: middle; }
+.table-wrap { overflow-x: auto; }
+.certificate { border: 6px double var(--primary); padding: 48px; text-align: center; background: var(--surface); }
+.hide-print { }
+@media print {
+  .topbar, .hide-print, .skip-link { display: none !important; }
+  body { background: #fff; }
+  main { width: 100%; padding: 0; }
+}

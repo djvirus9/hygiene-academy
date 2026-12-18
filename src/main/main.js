@@ -1,6 +1,6 @@
 'use strict';
 const path = require('node:path');
-const { app, BrowserWindow, session, protocol, net, ipcMain } = require('electron');
+const { app, BrowserWindow, session, protocol, net, ipcMain, dialog } = require('electron');
 const { resolvePaths, ensureDirs, getDeviceId } = require('./config');
 const { createLogger } = require('./logger');
 const { createMainWindow } = require('./window');
@@ -8,7 +8,7 @@ const mediaProtocol = require('./protocol');
 const { openDatabase } = require('./db/database');
 const { registerIpc } = require('./ipc');
 const { indexContent } = require('./services/content');
-const { autoBackup } = require('./services/backup');
+const { autoBackup, applyPendingRestore } = require('./services/backup');
 
 const root = path.join(__dirname, '..', '..');
 const isDev = !app.isPackaged && process.env.HA_PROD !== '1';
@@ -40,12 +40,12 @@ if (!app.requestSingleInstanceLock()) {
 
   const contentRoots = [path.join(root, 'content'), paths.userContentDir];
   app.whenReady().then(() => {
+    applyPendingRestore({ dbPath: paths.dbPath, dataDir: paths.dataDir, backupDir: paths.backupDir, logger });
     let db;
     try {
       db = openDatabase(paths.dbPath, { logger });
     } catch (e) {
       logger.error('database open failed', e);
-      const { dialog } = require('electron');
       dialog.showErrorBox('Hygiene Academy', require('./messages.json').dbOpenFailed + '\n' + e.code);
       app.quit();
       return;
@@ -56,7 +56,7 @@ if (!app.requestSingleInstanceLock()) {
       return url.startsWith('file://') && url.includes('/src/renderer/');
     };
     const ctx = {
-      db, deviceId, paths, logger, appVersion: app.getVersion(), checkSender, contentRoots,
+      db, deviceId, paths, logger, dialog, relaunch: () => { app.relaunch(); app.exit(0); }, appVersion: app.getVersion(), checkSender, contentRoots,
       session: { studentId: null, teacher: null },
       showDrafts: process.env.HA_SHOW_DRAFTS === '1' || isDev,
     };
