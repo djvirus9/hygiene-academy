@@ -14,7 +14,7 @@ function walk(d) {
   }
 }
 function lint(p) {
-  const rel = path.relative(root, p);
+  const rel = path.relative(root, p).split(path.sep).join('/');
   if (p.endsWith('.json')) {
     try { JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { bad++; console.error(`${rel}: invalid JSON`); }
   } else if (p.endsWith('.js')) {

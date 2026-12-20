@@ -10,6 +10,13 @@ Windows 10 64-bit, 4 GB RAM, dual-core, 1024x768. Cold start <=8 s, idle <=300 M
 
 ## Consequences
 
-## Measured (macOS, Apple silicon, dev machine; not a low-end PC)
+## Measured (not a low-end PC)
 
-Cold start to first screen about 0.4 s. Idle working set about 370 to 425 MB summed over all Electron processes, but macOS counts shared system frameworks in every process, so this figure overstates real use. The 300 MB budget is asserted in the end-to-end test only on Windows and Linux. **Measure on the slowest school PC before deployment.**
+| Where | Cold start to first screen | Idle memory, sum of all Electron processes |
+|---|---|---|
+| macOS, Apple silicon | 0.3 to 0.4 s | 370 to 425 MB |
+| GitHub Actions, Ubuntu, xvfb (software rendering) | 0.65 s | 548 MB |
+
+**The 300 MB idle-memory budget is not met.** Electron's own multi-process baseline (browser, renderer, network utility, GPU) is higher than that. Summing per-process working sets also counts shared pages more than once, so real use is lower, but this was not measured with a better tool. Tried without a useful gain: `--in-process-gpu` and lite JS mode (about 15 to 20 MB saved).
+
+Open decision for the owner: (a) accept about 500 MB on PCs with 4 GB RAM and keep Electron, (b) raise the budget in this ADR, or (c) a much lighter shell. Measure on the slowest school PC first. The end-to-end test uses a 700 MB regression ceiling (`HA_MEM_CEILING_MB`), which is **not** the budget.
