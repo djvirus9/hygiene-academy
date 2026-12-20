@@ -24,5 +24,5 @@ Installers built on macOS: Windows NSIS (per-user) and portable `.exe`, Linux Ap
 6. **Curriculum mapping to NCERT or SCERT** (Part M) and the legal check of the privacy position (DPDP Act).
 7. **Screen-reader testing.** Automated axe checks pass, the quiz is fully keyboard-playable, and labels are in Hindi. A manual test with a screen reader was not done.
 8. **Code signing.** Installers are unsigned; Windows SmartScreen will warn.
-9. **Package metadata.** `homepage` and the author email in `package.json` are placeholders. Replace them.
+9. **Package metadata.** `homepage` points at this repository. The author contact is your GitHub no-reply address; replace it with a support address if you want one.
 10. **Phase 8 (optional online and LAN features)** is intentionally not built.

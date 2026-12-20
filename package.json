@@ -38,7 +38,7 @@
   },
   "author": {
     "name": "Hygiene Academy contributors",
-    "email": "support@example.org"
+    "email": "60048195+djvirus9@users.noreply.github.com"
   },
   "build": {
     "appId": "org.hygieneacademy.app",
@@ -84,5 +84,5 @@
       }
     ]
   },
-  "homepage": "https://github.com/REPLACE-WITH-YOUR-ACCOUNT/hygiene-academy"
+  "homepage": "https://github.com/djvirus9/hygiene-academy"
 }
